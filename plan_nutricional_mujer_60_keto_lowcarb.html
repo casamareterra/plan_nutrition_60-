@@ -1,0 +1,755 @@
+
+<h2 class="sr-only">Plan nutricional semanal para mujer de 60 años, deportista veterana — versión keto y low carb con desglose de macros y micros por comida</h2>
+
+<style>
+  :root {
+    --sage: #4a7c6f;
+    --sage-light: #e8f2f0;
+    --amber-acc: #c4860a;
+    --amber-light: #fdf3e0;
+    --red-acc: #b94040;
+    --red-light: #fceaea;
+    --border: var(--color-border-tertiary);
+    --card-bg: var(--color-background-primary);
+    --surface: var(--color-background-secondary);
+    --txt: var(--color-text-primary);
+    --muted: var(--color-text-secondary);
+  }
+
+  .plan-wrap { font-family: var(--font-sans); color: var(--txt); padding: 0 0 2rem; }
+
+  .tabs { display: flex; gap: 0; border-bottom: 1.5px solid var(--border); margin-bottom: 1.5rem; }
+  .tab-btn { padding: 10px 22px; font-size: 14px; font-weight: 500; border: none; background: transparent; color: var(--muted); cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: color .15s; }
+  .tab-btn.active { color: var(--sage); border-bottom-color: var(--sage); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .macro-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+  .macro-pill { padding: 2px 9px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+  .p-pill { background: #dce8f5; color: #1a4c7a; }
+  .g-pill { background: #e8f0dc; color: #3a5f15; }
+  .f-pill { background: #fdebd0; color: #7a4a08; }
+
+  .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 6px; margin-bottom: 1.5rem; }
+  .day-card { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); overflow: hidden; cursor: pointer; transition: border-color .15s; }
+  .day-card:hover { border-color: var(--sage); }
+  .day-card.selected { border-color: var(--sage); border-width: 1.5px; }
+  .day-header { background: var(--sage); color: #e8f2f0; font-size: 11px; font-weight: 500; padding: 4px 6px; text-align: center; letter-spacing: .03em; }
+  .day-kcal { font-size: 12px; font-weight: 500; text-align: center; padding: 6px 4px 2px; color: var(--txt); }
+  .day-kcal span { font-size: 10px; font-weight: 400; color: var(--muted); display: block; }
+
+  .detail-panel { background: var(--card-bg); border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 1.25rem; }
+  .detail-title { font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: var(--txt); }
+  .meal-row { border-bottom: 0.5px solid var(--border); padding-bottom: .9rem; margin-bottom: .9rem; }
+  .meal-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .meal-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .meal-name { font-size: 13px; font-weight: 500; color: var(--sage); text-transform: uppercase; letter-spacing: .04em; }
+  .meal-kcal-badge { font-size: 12px; font-weight: 500; color: var(--amber-acc); }
+  .meal-plate { font-size: 13px; color: var(--txt); margin-bottom: 5px; }
+  .meal-alt { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 5px; }
+  .macro-line { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 4px; }
+  .micro-line { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+  .totals-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 1rem; }
+  .total-card { background: var(--surface); border-radius: var(--border-radius-md); padding: .7rem; text-align: center; }
+  .total-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .total-val { font-size: 17px; font-weight: 500; color: var(--txt); }
+
+  .micro-summary { background: var(--amber-light); border-radius: var(--border-radius-md); padding: .9rem; margin-top: 1rem; font-size: 12px; color: #5a3b05; line-height: 1.8; }
+  .micro-summary strong { color: #7a4a08; }
+
+  .causes-box { background: var(--red-light); border-left: 3px solid var(--red-acc); border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0; padding: 1rem 1.1rem; margin-bottom: 1.5rem; font-size: 13px; color: #5a1e1e; line-height: 1.8; }
+  .causes-box h3 { font-size: 14px; font-weight: 500; color: var(--red-acc); margin-bottom: .5rem; }
+
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .rec-card { background: var(--sage-light); border-radius: var(--border-radius-md); padding: .9rem; font-size: 12px; color: #1d3d37; line-height: 1.7; }
+  .rec-card h4 { font-size: 13px; font-weight: 500; color: var(--sage); margin-bottom: .4rem; }
+
+  .profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .profile-card { background: var(--surface); border-radius: var(--border-radius-md); padding: .7rem; text-align: center; }
+
+  @media (max-width: 600px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .totals-row { grid-template-columns: repeat(2, 1fr); }
+    .rec-grid { grid-template-columns: 1fr; }
+    .profile-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+
+<div class="plan-wrap">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('analisis')">Análisis clínico</button>
+    <button class="tab-btn" onclick="showTab('keto')">Plan KETO</button>
+    <button class="tab-btn" onclick="showTab('lowcarb')">Plan LOW CARB</button>
+    <button class="tab-btn" onclick="showTab('micros')">Micronutrientes</button>
+  </div>
+
+  <!-- ============ ANÁLISIS ============ -->
+  <div id="analisis" class="section active">
+
+    <div class="causes-box">
+      <h3>Causas probables del aumento de 4 kg de grasa abdominal</h3>
+      <strong>1. Privación crónica de sueño (5 h/noche)</strong> — Eleva cortisol nocturno, incrementa grelina (hambre) y reduce leptina (saciedad). La grasa visceral tiene 4× más receptores de cortisol que la periférica, lo que dirige el depósito al abdomen.<br>
+      <strong>2. Sobreentrenamiento sin recuperación</strong> — Sesiones de hasta 3 h/día en una mujer postmenopáusica elevan el cortisol de forma crónica. El cortisol suprime hormona de crecimiento y testosterona, favorece catabolismo muscular y lipogénesis abdominal.<br>
+      <strong>3. Declive estrogénico postmenopáusico</strong> — El estrógeno tiene propiedades anti-cortisol. Su caída amplifica la respuesta al estrés y redistribuye la grasa de caderas/muslos al abdomen, incluso con peso estable.<br>
+      <strong>4. Orfidal 1 mg (lorazepam) crónico</strong> — Aunque el lorazepam no causa directamente aumento de peso, altera la arquitectura del sueño (suprime fases profundas donde se segrega GH), potencia la fatiga diurna y puede reducir el gasto energético en reposo.<br>
+      <strong>5. Compensación calórica imperceptible</strong> — La alta carga de ejercicio y el sueño deficiente generan señales de hambre que pueden compensar el déficit, especialmente si se reducen carbohidratos sin ajustar grasas.
+    </div>
+
+    <div class="rec-grid">
+      <div class="rec-card">
+        <h4>Estrategia de ejercicio</h4>
+        Limitar sesiones a 45-60 min máximo · Incluir 2 días de recuperación activa (yoga, caminar) · Priorizar fuerza 3×/semana sobre cardio extensivo · Evitar HIIT durante la fase de corrección hormonal
+      </div>
+      <div class="rec-card">
+        <h4>Sueño y estrés</h4>
+        Objetivo 7 h mínimo · Evaluar con médico reducción gradual del Orfidal · Protocolo pre-sueño: sin pantallas 60 min, magnesio bisglicinato 300 mg, temperatura habitación 18-19°C
+      </div>
+      <div class="rec-card">
+        <h4>Perfil hormonal recomendado</h4>
+        Solicitar analítica: cortisol matutino, DHEA-S, estradiol, testosterona libre, TSH/T3/T4, insulina basal, HbA1c, vitamina D, ferritina
+      </div>
+      <div class="rec-card">
+        <h4>Timing nutricional</h4>
+        Ventana de recuperación: 20-40 g proteína en los 30-45 min post-entreno · No entrenar en ayunas (cortisol ya elevado por mala noche) · Última comida 2 h antes de acostarse
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-card">
+        <div class="total-label">Peso / Talla</div>
+        <div class="total-val" style="font-size:14px;">60 kg · 170 cm</div>
+      </div>
+      <div class="profile-card">
+        <div class="total-label">IMC</div>
+        <div class="total-val" style="font-size:14px;">20,8</div>
+      </div>
+      <div class="profile-card">
+        <div class="total-label">Proteína objetivo</div>
+        <div class="total-val" style="font-size:14px;">1,6–2 g/kg</div>
+      </div>
+      <div class="profile-card">
+        <div class="total-label">Rango calórico</div>
+        <div class="total-val" style="font-size:14px;">&lt; 2.000 kcal</div>
+      </div>
+      <div class="profile-card">
+        <div class="total-label">Calcio/día</div>
+        <div class="total-val" style="font-size:14px;">1.200 mg</div>
+      </div>
+      <div class="profile-card">
+        <div class="total-label">Vitamina D</div>
+        <div class="total-val" style="font-size:14px;">20 µg (800 UI)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ KETO ============ -->
+  <div id="keto" class="section">
+    <div style="background:var(--surface);border-radius:var(--border-radius-md);padding:.8rem 1rem;margin-bottom:1rem;font-size:12px;color:var(--muted);">
+      Distribución diaria: <strong style="color:var(--txt)">10% CH (~25-30 g) · 30% PRO (~140 g) · 60% GRA (~120 g)</strong> · Total: ~1.900 kcal
+    </div>
+    <div class="week-grid" id="keto-week"></div>
+    <div class="detail-panel" id="keto-detail"></div>
+  </div>
+
+  <!-- ============ LOW CARB ============ -->
+  <div id="lowcarb" class="section">
+    <div style="background:var(--surface);border-radius:var(--border-radius-md);padding:.8rem 1rem;margin-bottom:1rem;font-size:12px;color:var(--muted);">
+      Distribución diaria: <strong style="color:var(--txt)">20% CH (~90-100 g) · 30% PRO (~135 g) · 50% GRA (~100 g)</strong> · Total: ~1.900 kcal
+    </div>
+    <div class="week-grid" id="lc-week"></div>
+    <div class="detail-panel" id="lc-detail"></div>
+  </div>
+
+  <!-- ============ MICROS ============ -->
+  <div id="micros" class="section">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:1rem;">Necesidades específicas de una mujer de 60 años deportista veterana, calculadas sobre la infografía del atleta veterano.</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:1rem;">
+        <div style="font-size:13px;font-weight:500;color:var(--sage);margin-bottom:.7rem;">Hueso y articulaciones</div>
+        <div style="font-size:12px;color:var(--txt);line-height:2;">
+          <strong>Calcio:</strong> 1.200 mg/día (leche, sardinas, brócoli, almendras)<br>
+          <strong>Vitamina D:</strong> 20 µg = 800 UI/día (suplementar si &lt;30 ng/mL)<br>
+          <strong>Vitamina K2:</strong> 90-120 µg/día (natto, quesos curados, suplemento)<br>
+          <strong>Magnesio:</strong> 320 mg/día (bisglicinato nocturno: doble función sueño + hueso)<br>
+          <strong>Colágeno + Vit C:</strong> 10 g colágeno hidrolizado + 500 mg Vit C pre-entreno
+        </div>
+      </div>
+      <div style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:1rem;">
+        <div style="font-size:13px;font-weight:500;color:var(--sage);margin-bottom:.7rem;">Músculo y recuperación</div>
+        <div style="font-size:12px;color:var(--txt);line-height:2;">
+          <strong>Proteína:</strong> 1,6-2 g/kg/día = 96-120 g/día mínimo<br>
+          <strong>Leucina:</strong> 2,5-3 g por toma (umbral anabólico en &gt;50 años)<br>
+          <strong>Creatina monohidrato:</strong> 3-5 g/día (masa muscular + función cognitiva)<br>
+          <strong>Vitamina B6:</strong> 1,5 mg/día (síntesis proteica, inmunidad)<br>
+          <strong>Zinc:</strong> 8 mg/día (testosterona endógena, inmunidad, cicatrización)
+        </div>
+      </div>
+      <div style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:1rem;">
+        <div style="font-size:13px;font-weight:500;color:var(--sage);margin-bottom:.7rem;">Visión y antioxidantes</div>
+        <div style="font-size:12px;color:var(--txt);line-height:2;">
+          <strong>Luteína:</strong> 10 mg/día (yema de huevo, col rizada, espinacas)<br>
+          <strong>Zeaxantina:</strong> 2 mg/día (protección retina, degeneración macular)<br>
+          <strong>Vitamina E:</strong> 15 mg/día (aguacate, frutos secos, aceite de oliva)<br>
+          <strong>Vitamina A:</strong> 700 µg/día (hígado, zanahorias, boniato ocasional)<br>
+          <strong>Omega-3 (EPA+DHA):</strong> 2-3 g/día (salmón, caballa + suplemento)
+        </div>
+      </div>
+      <div style="background:var(--card-bg);border:0.5px solid var(--border);border-radius:var(--border-radius-lg);padding:1rem;">
+        <div style="font-size:13px;font-weight:500;color:var(--sage);margin-bottom:.7rem;">Energía y cortisol</div>
+        <div style="font-size:12px;color:var(--txt);line-height:2;">
+          <strong>Hierro:</strong> 8 mg/día (postmenopáusica, ferritina objetivo 50-70 ng/mL)<br>
+          <strong>Vitamina B12:</strong> 2,4 µg/día (absorción reducida en &gt;50 años, suplementar)<br>
+          <strong>Ácido fólico:</strong> 400 µg/día (salud cardiovascular, metilación)<br>
+          <strong>Adaptógenos:</strong> Ashwagandha 300-600 mg/día (modulación cortisol)<br>
+          <strong>Probióticos:</strong> 10⁹ UFC/día (eje intestino-cerebro, inflamación sistémica)
+        </div>
+      </div>
+    </div>
+
+    <div style="background:var(--amber-light);border-radius:var(--border-radius-md);padding:.9rem;margin-top:1rem;font-size:12px;color:#5a3b05;line-height:1.8;">
+      <strong style="color:#7a4a08;">Suplementación recomendada para keto y low carb:</strong><br>
+      Electrolitos (sodio 2-3 g + potasio 3,5 g + magnesio 400 mg) especialmente en fase keto · Suplementar D3+K2 combinados · MCT oil (keto): 1-2 cucharadas en café o batido · Fibra de psyllium: 5 g/día para compensar la menor ingesta de fibra en keto · Creatina monohidrato: tomar con la comida post-entreno · B12 sublingual: mayor biodisponibilidad en personas mayores de 50
+    </div>
+  </div>
+</div>
+
+<script>
+const KETO_DAYS = [
+  {
+    day: "Lun", kcal: 1890,
+    meals: [
+      {
+        name:"Desayuno", kcal:400,
+        plate:"3 huevos revueltos + 1/2 aguacate (75 g) + 30 g salmón ahumado",
+        alt:"Tortilla de 3 huevos + queso brie (40 g) + espinacas salteadas",
+        prot:28, carb:4, fat:30,
+        micros:"Ca 80 mg · Vit D 4 µg · Leucina 2,8 g · Omega-3 1,2 g"
+      },
+      {
+        name:"Comida", kcal:680,
+        plate:"180 g salmón al horno + espinacas salteadas (150 g) + 2 cda aceite oliva + ajo",
+        alt:"180 g atún a la plancha + brócoli al vapor (200 g) + aceite de oliva",
+        prot:45, carb:6, fat:48,
+        micros:"Ca 120 mg · Omega-3 2,8 g · Luteína 3 mg · Vit D 8 µg · K 420 mg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"30 g nueces + 30 g almendras + 1 cuadrito 85% cacao",
+        alt:"30 g macadamias + 2 cucharadas mantequilla de almendra",
+        prot:8, carb:7, fat:24,
+        micros:"Ca 90 mg · Mg 60 mg · Vit E 5 mg · Zinc 1,2 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g pechuga pollo + 200 g espárragos + 20 g mantequilla + ensalada verde",
+        alt:"150 g lomo cerdo + col lombarda salteada (200 g) + aceite oliva",
+        prot:42, carb:8, fat:35,
+        micros:"Ca 70 mg · B6 0,9 mg · Zinc 2,1 mg · Mg 45 mg"
+      }
+    ]
+  },
+  {
+    day: "Mar", kcal: 1880,
+    meals: [
+      {
+        name:"Desayuno", kcal:420,
+        plate:"Yogur griego entero (150 g) + 40 g nueces + canela + cacao en polvo 1 cda",
+        alt:"Queso cottage (150 g) + 30 g almendras + 1/2 aguacate",
+        prot:22, carb:10, fat:30,
+        micros:"Ca 200 mg · Probióticos · B12 0,6 µg · Leucina 1,8 g"
+      },
+      {
+        name:"Comida", kcal:660,
+        plate:"200 g bacalao al horno + 200 g coliflor gratinada (queso 30 g) + aceite oliva",
+        alt:"200 g merluza al vapor + brócoli (200 g) + 2 cda aceite + limón",
+        prot:48, carb:9, fat:40,
+        micros:"Ca 260 mg · Vit D 2 µg · Yodo 130 µg · Vit B12 1,8 µg"
+      },
+      {
+        name:"Merienda", kcal:270,
+        plate:"2 huevos duros + 30 g queso manchego curado",
+        alt:"30 g jamón ibérico + 5 aceitunas + 20 g queso curado",
+        prot:18, carb:2, fat:20,
+        micros:"Ca 150 mg · Vit K2 15 µg · Leucina 2,2 g · Zinc 1,5 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g solomillo ternera + ensalada rúcula + parmesano (20 g) + aceite",
+        alt:"150 g pavo + judías verdes (200 g) + aceite de oliva + semillas sésamo",
+        prot:42, carb:5, fat:35,
+        micros:"Ca 100 mg · Hierro 3,5 mg · Zinc 4,2 mg · B12 2 µg"
+      }
+    ]
+  },
+  {
+    day: "Mié", kcal: 1870,
+    meals: [
+      {
+        name:"Desayuno", kcal:390,
+        plate:"Batido: 30 g proteína whey + leche entera 200 ml + 1/2 aguacate + espinacas",
+        alt:"3 huevos + lonchas pavo (50 g) + 20 g aceite coco salteado",
+        prot:32, carb:8, fat:24,
+        micros:"Ca 250 mg · Leucina 3 g · B12 1 µg · Vit D 2 µg"
+      },
+      {
+        name:"Comida", kcal:670,
+        plate:"200 g muslo pollo (piel) al horno + 200 g champiñones salteados + aceite + ajo",
+        alt:"200 g sardinas al horno + ensalada espinacas + aguacate 60 g",
+        prot:42, carb:8, fat:46,
+        micros:"Ca 40 mg · Omega-3 1 g · Luteína 2 mg · Vit D 1 µg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"50 g queso brie + 30 g nueces pecanas",
+        alt:"Kéfir entero 150 ml + 30 g almendras",
+        prot:10, carb:4, fat:24,
+        micros:"Ca 120 mg · Probióticos · Vit K2 20 µg · Mg 45 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g rape o dorada al vapor + 300 g verduras mixtas (calabacín, pimiento) + aceite",
+        alt:"150 g lubina al horno + endivias salteadas + aceite oliva + limón",
+        prot:38, carb:12, fat:33,
+        micros:"Ca 90 mg · Vit B6 0,7 mg · Yodo 80 µg · Luteína 1 mg"
+      }
+    ]
+  },
+  {
+    day: "Jue", kcal: 1900,
+    meals: [
+      {
+        name:"Desayuno", kcal:430,
+        plate:"3 huevos + 1/2 aguacate + 50 g salmón ahumado + 1 cda aceite coco",
+        alt:"Tortilla francesa 3 huevos + queso cabra (40 g) + tomate natural",
+        prot:30, carb:4, fat:32,
+        micros:"Ca 70 mg · Omega-3 1,5 g · Vit D 5 µg · Leucina 3 g"
+      },
+      {
+        name:"Comida", kcal:690,
+        plate:"200 g caballa al horno + espinacas salteadas (200 g) + aceite + semillas cáñamo 15 g",
+        alt:"200 g bonito fresco + brócoli (200 g) + aceite de oliva virgen extra",
+        prot:46, carb:7, fat:48,
+        micros:"Ca 110 mg · Omega-3 3,5 g · Vit D 10 µg · Luteína 3 mg"
+      },
+      {
+        name:"Merienda", kcal:260,
+        plate:"150 g yogur griego + 1 cda aceite MCT + canela",
+        alt:"Queso fresco (100 g) + 25 g piñones",
+        prot:14, carb:6, fat:18,
+        micros:"Ca 170 mg · Mg 20 mg · Probióticos · B2 0,2 mg"
+      },
+      {
+        name:"Cena", kcal:520,
+        plate:"150 g pechuga pavo + 200 g col kale salteada + aceite + ajo + limón",
+        alt:"150 g conejo al horno + judías verdes (200 g) + aceite oliva",
+        prot:40, carb:9, fat:32,
+        micros:"Ca 250 mg · Luteína 5 mg · Vit K 200 µg · Mg 50 mg"
+      }
+    ]
+  },
+  {
+    day: "Vie", kcal: 1890,
+    meals: [
+      {
+        name:"Desayuno", kcal:400,
+        plate:"Revuelto 3 huevos + espinacas (100 g) + queso parmesano (25 g) + aceite oliva",
+        alt:"3 huevos pochados + jamón serrano (40 g) + rúcula con aceite",
+        prot:28, carb:4, fat:30,
+        micros:"Ca 200 mg · Luteína 3,5 mg · Leucina 2,8 g · Vit K 120 µg"
+      },
+      {
+        name:"Comida", kcal:670,
+        plate:"180 g salmón + 200 g judías verdes + 15 g almendras laminadas + aceite",
+        alt:"180 g trucha al horno + espárragos (200 g) + aceite de oliva + limón",
+        prot:44, carb:10, fat:44,
+        micros:"Ca 130 mg · Omega-3 2,5 g · Vit B6 1 mg · Luteína 2 mg"
+      },
+      {
+        name:"Merienda", kcal:290,
+        plate:"30 g pistachos + 30 g nueces + 20 g chocolate 85%",
+        alt:"1 huevo duro + 40 g queso manchego curado",
+        prot:10, carb:9, fat:24,
+        micros:"Ca 60 mg · Vit E 4 mg · Mg 50 mg · Zinc 1 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g lomo cerdo ibérico + 200 g calabacín a la plancha + aceite + hierbas",
+        alt:"150 g ternera picada (hamburguesa) + ensalada mixta + aguacate",
+        prot:40, carb:7, fat:36,
+        micros:"Ca 50 mg · Hierro 2 mg · Zinc 3 mg · B1 0,8 mg"
+      }
+    ]
+  },
+  {
+    day: "Sáb", kcal: 1920,
+    meals: [
+      {
+        name:"Desayuno", kcal:440,
+        plate:"4 huevos revueltos + 60 g salmón + 1/2 aguacate + café con leche entera 100 ml",
+        alt:"Tortilla de 3 huevos + bacon (30 g) + queso brie (30 g)",
+        prot:35, carb:6, fat:32,
+        micros:"Ca 120 mg · Omega-3 1,8 g · Vit D 6 µg · Leucina 3,5 g"
+      },
+      {
+        name:"Comida", kcal:700,
+        plate:"200 g chuletón ternera + 200 g espárragos + 200 g champiñones + aceite",
+        alt:"200 g cordero al horno + pisto (sin patata) 200 g + aceite oliva",
+        prot:50, carb:10, fat:48,
+        micros:"Ca 60 mg · Hierro 5 mg · Zinc 6 mg · B12 3 µg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"Kéfir entero 150 ml + 30 g almendras + canela",
+        alt:"150 g queso fresco + 30 g nueces",
+        prot:14, carb:8, fat:20,
+        micros:"Ca 250 mg · Probióticos · Mg 50 mg · Vit K2 10 µg"
+      },
+      {
+        name:"Cena", kcal:500,
+        plate:"150 g gambas a la plancha + 200 g bok choy salteado + aceite + soja",
+        alt:"150 g vieiras a la plancha + ensalada verde + aguacate + aceite",
+        prot:36, carb:7, fat:32,
+        micros:"Ca 90 mg · Yodo 100 µg · Zinc 3 mg · Omega-3 0,5 g"
+      }
+    ]
+  },
+  {
+    day: "Dom", kcal: 1880,
+    meals: [
+      {
+        name:"Desayuno", kcal:410,
+        plate:"Batido proteico: whey 30 g + leche entera 200 ml + 1/2 aguacate + espinacas",
+        alt:"3 huevos + lonchas salmón (50 g) + aguacate 60 g",
+        prot:30, carb:9, fat:26,
+        micros:"Ca 260 mg · Leucina 3 g · Omega-3 1 g · Luteína 2 mg"
+      },
+      {
+        name:"Comida", kcal:670,
+        plate:"200 g pulpo cocido + 200 g brócoli + aceite oliva + pimentón ahumado",
+        alt:"200 g bacalao al pil-pil (aceite oliva + ajo) + espinacas salteadas",
+        prot:40, carb:10, fat:44,
+        micros:"Ca 100 mg · Omega-3 0,8 g · Vit C 90 mg · Taurina natural"
+      },
+      {
+        name:"Merienda", kcal:270,
+        plate:"50 g queso manchego + 20 g nueces + 1 cda aceite oliva",
+        alt:"2 huevos duros + 5 aceitunas negras + 30 g queso",
+        prot:14, carb:2, fat:22,
+        micros:"Ca 220 mg · Vit K2 20 µg · Vit D 0,5 µg · Mg 30 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g pechuga pollo + col rizada 200 g + semillas calabaza 15 g + aceite",
+        alt:"150 g pavo al horno + judías verdes + pimiento rojo asado + aceite",
+        prot:42, carb:10, fat:32,
+        micros:"Ca 180 mg · Mg 100 mg · Zinc 3,5 mg · Luteína 4 mg"
+      }
+    ]
+  }
+];
+
+const LC_DAYS = [
+  {
+    day: "Lun", kcal: 1890,
+    meals: [
+      {
+        name:"Desayuno", kcal:400,
+        plate:"Tortilla 2 huevos + tomate natural (100 g) + queso cottage (80 g) + aceite oliva",
+        alt:"2 huevos revueltos + 1 loncha pavo + 1/4 aguacate + pan de centeno 30 g",
+        prot:24, carb:18, fat:24,
+        micros:"Ca 120 mg · Vit D 1 µg · Leucina 2,2 g · Licopeno 4 mg"
+      },
+      {
+        name:"Comida", kcal:680,
+        plate:"180 g salmón al horno + 150 g boniato asado + 200 g brócoli + aceite",
+        alt:"180 g pollo al ajillo + 150 g quinoa cocida (50 g seca) + judías verdes",
+        prot:44, carb:40, fat:32,
+        micros:"Ca 110 mg · Omega-3 2,5 g · Vit B6 1,2 mg · Luteína 2 mg"
+      },
+      {
+        name:"Merienda", kcal:290,
+        plate:"1 manzana mediana (120 g) + 30 g almendras",
+        alt:"150 g yogur griego + 1/2 pera + 20 g nueces",
+        prot:8, carb:28, fat:16,
+        micros:"Ca 100 mg · Vit C 8 mg · Quercetina · Mg 40 mg"
+      },
+      {
+        name:"Cena", kcal:520,
+        plate:"150 g merluza al vapor + 200 g calabacín + 200 g espinacas salteadas + aceite",
+        alt:"150 g dorada al horno + pisto (200 g, sin patata) + aceite oliva",
+        prot:38, carb:12, fat:28,
+        micros:"Ca 120 mg · Vit B12 1,5 µg · Luteína 3 mg · K 380 mg"
+      }
+    ]
+  },
+  {
+    day: "Mar", kcal: 1880,
+    meals: [
+      {
+        name:"Desayuno", kcal:410,
+        plate:"Avena (40 g seca) + leche entera 200 ml + 1 cda semillas cáñamo + canela",
+        alt:"2 huevos + 30 g avena cocida + 150 ml yogur griego",
+        prot:20, carb:40, fat:16,
+        micros:"Ca 230 mg · Beta-glucanos · Mg 50 mg · Vit B1 0,4 mg"
+      },
+      {
+        name:"Comida", kcal:650,
+        plate:"150 g pechuga pollo + lentejas cocidas 100 g + pimiento rojo + cebolla + aceite",
+        alt:"150 g ternera magra + 100 g garbanzos + zanahoria + apio + aceite",
+        prot:46, carb:45, fat:24,
+        micros:"Ca 80 mg · Hierro 4 mg · Zinc 3,5 mg · B6 0,8 mg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"150 g yogur griego + 1/2 plátano mediano + 15 g nueces",
+        alt:"1 naranja + 30 g almendras + 20 g queso curado",
+        prot:14, carb:30, fat:10,
+        micros:"Ca 210 mg · Vit C 15 mg · K 350 mg · Probióticos"
+      },
+      {
+        name:"Cena", kcal:540,
+        plate:"150 g salmón a la plancha + 200 g espárragos + ensalada rúcula + aceite",
+        alt:"150 g atún plancha + 200 g judías verdes + 1 huevo duro + aceite",
+        prot:42, carb:10, fat:30,
+        micros:"Ca 90 mg · Omega-3 2,2 g · Ácido fólico 80 µg · Luteína 2 mg"
+      }
+    ]
+  },
+  {
+    day: "Mié", kcal: 1900,
+    meals: [
+      {
+        name:"Desayuno", kcal:420,
+        plate:"3 huevos revueltos + pan de centeno (40 g) + aceite + tomate",
+        alt:"Batido: proteína whey 25 g + 200 ml leche + 1/2 plátano + 1 cda mantequilla almendra",
+        prot:28, carb:28, fat:20,
+        micros:"Ca 100 mg · Licopeno · Leucina 2,8 g · B12 0,8 µg"
+      },
+      {
+        name:"Comida", kcal:700,
+        plate:"200 g caballa al horno + quinoa 60 g (seca) + pimiento asado + aceite oliva",
+        alt:"200 g sardinas al horno + arroz integral 50 g (seco) + tomate + albahaca",
+        prot:46, carb:48, fat:30,
+        micros:"Ca 80 mg · Omega-3 3 g · Vit D 8 µg · Vit B12 3 µg"
+      },
+      {
+        name:"Merienda", kcal:260,
+        plate:"30 g pistachos + 1 kiwi",
+        alt:"2 ciruelas + 30 g anacardos",
+        prot:8, carb:26, fat:14,
+        micros:"Ca 40 mg · Vit C 70 mg · Vit K 40 µg · Mg 40 mg"
+      },
+      {
+        name:"Cena", kcal:520,
+        plate:"150 g pavo + 200 g col lombarda + 1/2 boniato pequeño (80 g) + aceite",
+        alt:"150 g conejo al horno + judías verdes (200 g) + zanahoria + aceite",
+        prot:38, carb:26, fat:24,
+        micros:"Ca 110 mg · Antocianinas · Vit C 60 mg · B6 0,6 mg"
+      }
+    ]
+  },
+  {
+    day: "Jue", kcal: 1890,
+    meals: [
+      {
+        name:"Desayuno", kcal:400,
+        plate:"Kéfir 200 ml + avena (30 g) + arándanos 80 g + 20 g nueces",
+        alt:"150 g queso cottage + 40 g granola sin azúcar + 1/2 pera",
+        prot:18, carb:42, fat:16,
+        micros:"Ca 220 mg · Probióticos · Antocianinas · Mg 45 mg"
+      },
+      {
+        name:"Comida", kcal:680,
+        plate:"200 g bacalao al pil-pil ligero + espinacas (200 g) + 70 g arroz integral",
+        alt:"200 g pollo al ajillo + 100 g lentejas cocidas + pimiento verde + cebolla",
+        prot:48, carb:42, fat:24,
+        micros:"Ca 180 mg · Luteína 3 mg · Hierro 4 mg · B12 1,5 µg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"1 manzana + 25 g almendras + 1 cuadrito chocolate 70%",
+        alt:"150 g yogur griego + 80 g fresas + 20 g nueces",
+        prot:8, carb:28, fat:14,
+        micros:"Ca 130 mg · Vit C 8 mg · Quercetina · Vit E 3 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g rape al horno + brócoli (200 g) + zanahoria asada (80 g) + aceite",
+        alt:"150 g lubina + coliflor asada (200 g) + cúrcuma + aceite oliva + pimienta",
+        prot:40, carb:20, fat:26,
+        micros:"Ca 90 mg · Vit C 80 mg · Beta-caroteno 4 mg · B6 0,9 mg"
+      }
+    ]
+  },
+  {
+    day: "Vie", kcal: 1880,
+    meals: [
+      {
+        name:"Desayuno", kcal:410,
+        plate:"2 huevos + avena (35 g) + leche entera (150 ml) + 1/2 plátano + canela",
+        alt:"Tortilla 2 huevos + champiñones salteados (100 g) + pan centeno 30 g",
+        prot:22, carb:38, fat:18,
+        micros:"Ca 180 mg · K 350 mg · Vit B6 0,5 mg · Mg 45 mg"
+      },
+      {
+        name:"Comida", kcal:660,
+        plate:"150 g solomillo ternera + 150 g boniato asado + pimiento y cebolla + aceite",
+        alt:"150 g lomo cerdo + 70 g quinoa cocida + espárragos + aceite oliva",
+        prot:42, carb:38, fat:28,
+        micros:"Ca 50 mg · Hierro 4 mg · Zinc 5 mg · B12 2 µg"
+      },
+      {
+        name:"Merienda", kcal:280,
+        plate:"150 g yogur griego + 70 g arándanos + 20 g semillas girasol",
+        alt:"1 naranja + 30 g pistachos",
+        prot:14, carb:26, fat:12,
+        micros:"Ca 210 mg · Vit C 12 mg · Probióticos · Vit E 5 mg"
+      },
+      {
+        name:"Cena", kcal:530,
+        plate:"150 g pechuga pollo + 200 g col kale + judías verdes (100 g) + aceite + limón",
+        alt:"150 g gambas a la plancha + ensalada mixta grande + aguacate 50 g",
+        prot:40, carb:16, fat:26,
+        micros:"Ca 200 mg · Luteína 4 mg · Vit K 180 µg · Omega-3 0,3 g"
+      }
+    ]
+  },
+  {
+    day: "Sáb", kcal: 1910,
+    meals: [
+      {
+        name:"Desayuno", kcal:430,
+        plate:"Tostada centeno (60 g) + aguacate (60 g) + 2 huevos pochados + tomate",
+        alt:"Batido: whey 25 g + leche 200 ml + kiwi + espinacas",
+        prot:24, carb:34, fat:22,
+        micros:"Ca 80 mg · Luteína 1 mg · Vit C 30 mg · Leucina 2,4 g"
+      },
+      {
+        name:"Comida", kcal:710,
+        plate:"200 g salmón al horno + 150 g boniato + brócoli (200 g) + aceite oliva",
+        alt:"200 g dorada + 100 g arroz basmati + pisto ligero (tomate, pimiento, cebolla)",
+        prot:46, carb:42, fat:32,
+        micros:"Ca 100 mg · Omega-3 2,8 g · Vit D 8 µg · Vit C 80 mg"
+      },
+      {
+        name:"Merienda", kcal:270,
+        plate:"30 g nueces + 1 mandarina + 20 g chocolate 70%",
+        alt:"150 g kéfir + 80 g frambuesas + 15 g almendras",
+        prot:8, carb:24, fat:16,
+        micros:"Ca 80 mg · Antocianinas · Vit C 30 mg · Omega-3 1 g"
+      },
+      {
+        name:"Cena", kcal:500,
+        plate:"150 g gambas + 200 g espinacas + ajo + aceite oliva + zumo limón",
+        alt:"150 g mejillones al vapor + ensalada verde + aguacate + aceite",
+        prot:36, carb:10, fat:28,
+        micros:"Ca 200 mg · Luteína 3 mg · Omega-3 0,5 g · Zinc 3 mg"
+      }
+    ]
+  },
+  {
+    day: "Dom", kcal: 1880,
+    meals: [
+      {
+        name:"Desayuno", kcal:410,
+        plate:"Avena (40 g) + leche entera 200 ml + 1 huevo revuelto + manzana rallada",
+        alt:"Pancakes: 40 g avena + 2 huevos + leche 100 ml + arándanos",
+        prot:22, carb:44, fat:14,
+        micros:"Ca 220 mg · Beta-glucanos · Mg 55 mg · B1 0,4 mg"
+      },
+      {
+        name:"Comida", kcal:680,
+        plate:"200 g pollo al horno + 100 g garbanzos + 200 g col + aceite oliva + cúrcuma",
+        alt:"200 g ternera magra estofado + zanahoria + puerro + 60 g arroz integral",
+        prot:50, carb:40, fat:24,
+        micros:"Ca 100 mg · Hierro 5 mg · Curcumina · B6 0,9 mg"
+      },
+      {
+        name:"Merienda", kcal:270,
+        plate:"150 g yogur griego + 90 g fresas + 20 g semillas chía",
+        alt:"1 pera + 30 g nueces + 20 g queso curado",
+        prot:12, carb:28, fat:12,
+        micros:"Ca 250 mg · Omega-3 3,5 g (chía) · Vit C 60 mg · Probióticos"
+      },
+      {
+        name:"Cena", kcal:520,
+        plate:"150 g pavo al horno + 200 g brócoli + 80 g zanahoria asada + aceite + hierbas",
+        alt:"150 g bacalao fresco + 200 g judías verdes + tomate cherry + aceite oliva",
+        prot:40, carb:20, fat:24,
+        micros:"Ca 100 mg · Vit C 90 mg · Beta-caroteno 5 mg · B6 0,8 mg"
+      }
+    ]
+  }
+];
+
+function pill(p, g, f) {
+  return `<div class="macro-line">
+    <span class="macro-pill p-pill">P ${p}g</span>
+    <span class="macro-pill g-pill">CH ${g}g</span>
+    <span class="macro-pill f-pill">G ${f}g</span>
+  </div>`;
+}
+
+function renderWeek(days, prefix, selectedIdx) {
+  const wrap = document.getElementById(prefix + '-week');
+  wrap.innerHTML = days.map((d, i) => `
+    <div class="day-card ${i === selectedIdx ? 'selected' : ''}" onclick="selectDay('${prefix}', ${i})">
+      <div class="day-header">${d.day}</div>
+      <div class="day-kcal">${d.kcal}<span>kcal</span></div>
+    </div>
+  `).join('');
+}
+
+function renderDetail(days, prefix, idx) {
+  const d = days[idx];
+  const totP = d.meals.reduce((a,m)=>a+m.prot,0);
+  const totC = d.meals.reduce((a,m)=>a+m.carb,0);
+  const totF = d.meals.reduce((a,m)=>a+m.fat,0);
+  const panel = document.getElementById(prefix + '-detail');
+  panel.innerHTML = `
+    <div class="detail-title">${d.day} — Menú completo</div>
+    ${d.meals.map(m => `
+      <div class="meal-row">
+        <div class="meal-header">
+          <span class="meal-name">${m.name}</span>
+          <span class="meal-kcal-badge">${m.kcal} kcal</span>
+        </div>
+        <div class="meal-plate">${m.plate}</div>
+        <div class="meal-alt">Alt: ${m.alt}</div>
+        ${pill(m.prot, m.carb, m.fat)}
+        <div class="micro-line">Micros: ${m.micros}</div>
+      </div>
+    `).join('')}
+    <div class="totals-row">
+      <div class="total-card"><div class="total-label">Total kcal</div><div class="total-val">${d.kcal}</div></div>
+      <div class="total-card"><div class="total-label">Proteína</div><div class="total-val">${totP}g</div></div>
+      <div class="total-card"><div class="total-label">Carbohidratos</div><div class="total-val">${totC}g</div></div>
+      <div class="total-card"><div class="total-label">Grasas</div><div class="total-val">${totF}g</div></div>
+    </div>
+  `;
+}
+
+let ketoSel = 0, lcSel = 0;
+
+function selectDay(prefix, idx) {
+  const days = prefix === 'keto' ? KETO_DAYS : LC_DAYS;
+  if (prefix === 'keto') ketoSel = idx; else lcSel = idx;
+  renderWeek(days, prefix, idx);
+  renderDetail(days, prefix, idx);
+}
+
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+renderWeek(KETO_DAYS, 'keto', 0);
+renderDetail(KETO_DAYS, 'keto', 0);
+renderWeek(LC_DAYS, 'lc', 0);
+renderDetail(LC_DAYS, 'lc', 0);
+</script>
